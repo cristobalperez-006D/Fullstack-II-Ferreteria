@@ -1,0 +1,429 @@
+/* ===========================================
+   FERRETERIA EL YUNQUE - Hoja de estilos externa
+   Un solo archivo CSS usado por las 5 paginas (importado en main.jsx).
+   =========================================== */
+
+:root {
+  --color-fondo: #EDEBE6;
+  --color-carbon: #23272A;
+  --color-carbon-suave: #34393D;
+  --color-acento: #FFB400;
+  --color-acento-oscuro: #C98E00;
+  --color-acero: #2E5C8A;
+  --color-acero-oscuro: #1F3F60;
+  --color-texto: #1E1E1E;
+  --color-texto-suave: #55585B;
+  --color-borde: #D8D4C8;
+
+  --fuente-titulo: "Archivo Black", "Arial Black", sans-serif;
+  --fuente-texto: "Inter", "Segoe UI", sans-serif;
+
+  --radio: 6px;
+  --sombra: 0 6px 18px rgba(35, 39, 42, 0.15);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--fuente-texto);
+  color: var(--color-texto);
+  background-color: var(--color-fondo);
+  line-height: 1.55;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--fuente-titulo);
+  color: var(--color-carbon);
+  line-height: 1.15;
+  margin-top: 0;
+}
+
+a { color: var(--color-acero); }
+img { max-width: 100%; display: block; }
+
+/* ---- Encabezado y navegacion ---- */
+#encabezado {
+  background-color: var(--color-carbon);
+  color: white;
+  padding: 20px 24px;
+  text-align: center;
+}
+
+#encabezado h1 {
+  color: white;
+  font-size: 1.4rem;
+  margin: 0 0 4px;
+}
+
+#encabezado > p {
+  color: #C9CCCE;
+  margin: 0 0 14px;
+}
+
+#menu-principal ul {
+  list-style: none;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+}
+
+#menu-principal a {
+  text-decoration: none;
+  color: white;
+  padding: 8px 16px;
+  border-radius: var(--radio);
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: background-color 0.15s ease;
+}
+
+#menu-principal a:hover {
+  background-color: var(--color-carbon-suave);
+}
+
+#menu-principal a.activo {
+  background-color: var(--color-acento);
+  color: var(--color-carbon);
+}
+
+/* ---- Layout general ---- */
+main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 32px 20px 50px;
+}
+
+.seccion {
+  margin-bottom: 40px;
+}
+
+.eyebrow {
+  color: var(--color-acero);
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin: 0 0 4px;
+}
+
+/* ---- Hero (index) ---- */
+.hero {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 28px;
+  align-items: center;
+}
+
+.hero h2 { font-size: 1.9rem; margin-bottom: 12px; }
+.hero p { color: var(--color-texto-suave); }
+
+.hero-imagen img {
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+
+@media (max-width: 700px) {
+  .hero { grid-template-columns: 1fr; }
+}
+
+/* ---- Botones ---- */
+.boton {
+  display: inline-block;
+  border: none;
+  cursor: pointer;
+  font-family: var(--fuente-texto);
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 10px 20px;
+  border-radius: var(--radio);
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.boton-primario {
+  background-color: var(--color-acento);
+  color: var(--color-carbon);
+}
+.boton-primario:hover { background-color: var(--color-acento-oscuro); }
+
+.boton-outline {
+  background-color: transparent;
+  color: var(--color-acero);
+  border: 2px solid var(--color-acero);
+  padding: 8px 18px;
+}
+.boton-outline:hover { background-color: var(--color-acero); color: white; }
+
+/* ---- Video ---- */
+.video-wrap {
+  background-color: var(--color-carbon);
+  border-radius: var(--radio);
+  padding: 16px;
+}
+
+.video-wrap video,
+.video-wrap iframe {
+  width: 100%;
+  border-radius: var(--radio);
+}
+
+.video-wrap iframe {
+  display: block;
+  border: 0;
+  aspect-ratio: 16 / 9;
+}
+
+/* ---- Tarjetas de producto ---- */
+.rejilla-productos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 18px;
+}
+
+.tarjeta {
+  background-color: white;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  overflow: hidden;
+  box-shadow: var(--sombra);
+  display: flex;
+  flex-direction: column;
+}
+
+.tarjeta img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+}
+
+.tarjeta h4 {
+  font-size: 1rem;
+  font-family: var(--fuente-texto);
+  font-weight: 800;
+  margin: 12px 14px 4px;
+}
+
+.tarjeta p {
+  margin: 0 14px 8px;
+  color: var(--color-texto-suave);
+  font-size: 0.9rem;
+}
+
+.tarjeta .precio {
+  font-family: var(--fuente-titulo);
+  color: var(--color-acero-oscuro);
+  font-size: 1.1rem;
+}
+
+.tarjeta .boton { margin: 0 14px 14px; }
+
+/* ---- Pagina de detalle de producto ---- */
+.detalle-producto {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  align-items: start;
+}
+
+.detalle-producto img {
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+
+.precio {
+  font-family: var(--fuente-titulo);
+  font-size: 1.6rem;
+  color: var(--color-acero-oscuro);
+}
+
+@media (max-width: 700px) {
+  .detalle-producto { grid-template-columns: 1fr; }
+}
+
+.selector-cantidad {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  border: 2px solid var(--color-carbon);
+  border-radius: var(--radio);
+  overflow: hidden;
+  margin: 14px 0;
+}
+
+.selector-cantidad button {
+  background-color: var(--color-carbon);
+  color: white;
+  border: none;
+  width: 38px;
+  height: 38px;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.selector-cantidad button:hover { background-color: var(--color-carbon-suave); }
+
+.selector-cantidad input {
+  width: 50px;
+  height: 38px;
+  text-align: center;
+  border: none;
+  font-weight: 700;
+  font-family: var(--fuente-texto);
+}
+
+.total-compra {
+  background-color: white;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 14px 16px;
+  margin: 16px 0;
+}
+
+/* ---- Formularios ---- */
+.tarjeta-formulario {
+  background-color: white;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 28px 30px 32px;
+}
+
+.tarjeta-formulario legend {
+  font-family: var(--fuente-titulo);
+  font-size: 1.1rem;
+  color: var(--color-carbon);
+  margin-bottom: 6px;
+}
+
+.tarjeta-formulario fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tarjeta-formulario label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.86rem;
+  margin: 14px 0 5px;
+  color: var(--color-carbon);
+}
+
+.tarjeta-formulario input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--color-borde);
+  border-radius: var(--radio);
+  font-family: var(--fuente-texto);
+  font-size: 0.95rem;
+  background-color: #FCFBF9;
+}
+
+.tarjeta-formulario input:focus {
+  outline: none;
+  border-color: var(--color-acero);
+}
+
+.tarjeta-formulario button {
+  width: 100%;
+  margin-top: 20px;
+}
+
+.enlaces-formulario {
+  margin-top: 16px;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* ---- Pie de pagina ---- */
+#pie {
+  background-color: var(--color-carbon);
+  color: #C9CCCE;
+  text-align: center;
+  padding: 20px;
+  font-size: 0.88rem;
+}
+
+#pie a { color: var(--color-acento); }
+
+/* ===========================================
+   Agregados para la version React
+   =========================================== */
+
+.enlace-aparte { margin-top: 18px; }
+
+.subtitulo-cantidad { font-size: 1rem; }
+
+.total-etiqueta {
+  margin: 0 0 4px;
+  color: var(--color-texto-suave);
+}
+
+/* ---- Campos de formulario con mensajes de error ---- */
+.campo { margin: 0; }
+
+.tarjeta-formulario input.invalido {
+  border-color: #B3261E;
+  background-color: #FDF3F2;
+}
+
+.mensaje-error {
+  color: #B3261E;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin: 5px 0 0;
+}
+
+.mensaje-ok {
+  background-color: #E7F4EA;
+  border: 1px solid #9BCBA6;
+  color: #1E5B2C;
+  border-radius: var(--radio);
+  padding: 10px 14px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  margin: 16px 0 0;
+}
+
+/* ---- Ficha tecnica (mostrar / ocultar) ---- */
+.ficha { margin-top: 22px; }
+
+.ficha-lista {
+  background-color: white;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 8px 16px;
+  margin: 14px 0 0;
+}
+
+.ficha-lista div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.ficha-lista div:last-child { border-bottom: none; }
+.ficha-lista dt { font-weight: 700; }
+.ficha-lista dd { margin: 0; color: var(--color-texto-suave); text-align: right; }
+
+/* ---- Pagina 404 ---- */
+.error-404 {
+  text-align: center;
+  padding: 24px 0;
+}
+
+.codigo-error {
+  font-family: var(--fuente-titulo);
+  font-size: 5rem;
+  line-height: 1;
+  margin: 0 0 8px;
+  color: var(--color-acento-oscuro);
+}
+
+.error-404 .boton { margin: 6px; }
