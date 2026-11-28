@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:yunque_productos;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+app:
+  jwt:
+    secret: dGVzdC1vbmx5LWZpeGVkLWtleS0zMi1ieXRlcy1kb25vdHVzZQ==
+    issuer: el-yunque

@@ -1,0 +1,18 @@
+server:
+  port: 8083
+spring:
+  application:
+    name: carrito-service
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/yunque_carrito?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: el-yunque
+  productos-url: ${PRODUCTOS_URL:http://localhost:8082}
