@@ -1,17 +1,28 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import Producto from './Producto';
+import { AuthContext, CarritoContext } from '../context/contextos';
 
 // Simula entrar a una URL como /producto/2 y dibuja la vista.
-function renderizarProducto(ruta) {
-  return render(
-    <MemoryRouter initialEntries={[ruta]}>
-      <Routes>
-        <Route path="/producto/:id" element={<Producto />} />
-      </Routes>
-    </MemoryRouter>
+// Por defecto hay una sesión iniciada y el backend "responde bien".
+// Con { usuario: null } se prueba al visitante sin sesión.
+function renderizarProducto(ruta, { usuario = { id: 2, nombre: 'Ana' }, carrito = {} } = {}) {
+  const agregar = vi.fn().mockResolvedValue({ ok: true, mensaje: '' });
+  const valorCarrito = { agregar, cantidadEnCarrito: () => 0, ...carrito };
+
+  render(
+    <AuthContext.Provider value={{ usuario }}>
+      <CarritoContext.Provider value={valorCarrito}>
+        <MemoryRouter initialEntries={[ruta]}>
+          <Routes>
+            <Route path="/producto/:id" element={<Producto />} />
+          </Routes>
+        </MemoryRouter>
+      </CarritoContext.Provider>
+    </AuthContext.Provider>
   );
+  return valorCarrito;
 }
 
 describe('Vista Producto (detalle)', () => {
@@ -59,15 +70,51 @@ describe('Vista Producto (detalle)', () => {
     expect(screen.getByLabelText('Cantidad')).toHaveValue(12);
   });
 
-  it('"Agregar al carrito" muestra un mensaje de confirmación', () => {
-    renderizarProducto('/producto/2');
+  it('"Agregar al carrito" envía producto y cantidad al backend y confirma', async () => {
+    const { agregar } = renderizarProducto('/producto/2');
 
     fireEvent.click(screen.getByRole('button', { name: 'Sumar unidad' }));
     fireEvent.click(screen.getByRole('button', { name: 'Agregar al carrito' }));
 
-    expect(screen.getByRole('status')).toHaveTextContent(
+    expect(await screen.findByRole('status')).toHaveTextContent(
       'Agregado al carrito: 2 unidad(es) de Taladro Percutor 650W.'
     );
+    expect(agregar).toHaveBeenCalledWith(2, 2); // (id del producto, cantidad)
+  });
+
+  it('sin sesión iniciada pide iniciar sesión y no llama al backend', () => {
+    const { agregar } = renderizarProducto('/producto/2', { usuario: null });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar al carrito' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Debes iniciar sesión para agregar productos al carrito.');
+    expect(screen.getByRole('link', { name: 'Ir a iniciar sesión' })).toHaveAttribute('href', '/login');
+    expect(agregar).not.toHaveBeenCalled();
+  });
+
+  it('muestra el error del backend (por ejemplo 409 sin stock)', async () => {
+    renderizarProducto('/producto/2', {
+      carrito: {
+        agregar: vi.fn().mockResolvedValue({ ok: false, mensaje: 'No hay stock suficiente para esa cantidad.' }),
+      },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar al carrito' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No hay stock suficiente para esa cantidad.');
+  });
+
+  it('descuenta del stock lo que ya está en el carrito y no pide al backend', () => {
+    // El taladro tiene stock 12 y ya hay 11 en el carrito: solo cabe 1 más.
+    const { agregar } = renderizarProducto('/producto/2', { carrito: { cantidadEnCarrito: () => 11 } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sumar unidad' })); // cantidad 2
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar al carrito' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Ya tienes 11 en tu carrito. Solo puedes agregar 1 unidad(es) más.'
+    );
+    expect(agregar).not.toHaveBeenCalled();
   });
 
   it('la ficha técnica se muestra y se oculta con el botón', () => {

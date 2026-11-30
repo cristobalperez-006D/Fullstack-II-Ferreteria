@@ -5,6 +5,8 @@ import Layout from '../components/Layout';
 import SelectorCantidad from '../components/SelectorCantidad';
 import NoEncontrado from '../components/NoEncontrado';
 
+import { useAuth } from '../hooks/useAuth';
+import { useCarrito } from '../hooks/useCarrito';
 import { productos } from '../data/productos';
 import { formatearPrecio } from '../utils/formato';
 
@@ -12,7 +14,11 @@ import { formatearPrecio } from '../utils/formato';
 function DetalleProducto({ producto }) {
   const [cantidad, setCantidad] = useState(1);
   const [mostrarFicha, setMostrarFicha] = useState(false);
-  const [mensajeCarrito, setMensajeCarrito] = useState('');
+  const { usuario } = useAuth();
+  const { agregar, cantidadEnCarrito } = useCarrito();
+  // Resultado de "Agregar al carrito": { tipo: 'ok' | 'error', texto, pedirLogin? }
+  const [aviso, setAviso] = useState(null);
+  const [agregando, setAgregando] = useState(false);
 
   const mensajeStock =
     cantidad >= producto.stock
@@ -21,11 +27,44 @@ function DetalleProducto({ producto }) {
 
   const cambiarCantidad = (nuevaCantidad) => {
     setCantidad(nuevaCantidad);
-    setMensajeCarrito('');
+    setAviso(null);
   };
 
-  const agregarAlCarrito = () => {
-    setMensajeCarrito(`Agregado al carrito: ${cantidad} unidad(es) de ${producto.nombre}.`);
+  const agregarAlCarrito = async () => {
+    // El carrito vive en el backend y pertenece a un usuario: hace falta sesión.
+    if (!usuario) {
+      setAviso({
+        tipo: 'error',
+        texto: 'Debes iniciar sesión para agregar productos al carrito.',
+        pedirLogin: true,
+      });
+      return;
+    }
+
+    // Revisión previa: lo que ya hay en el carrito cuenta contra el stock.
+    // (El backend vuelve a comprobarlo y responde 409 si no alcanza.)
+    const enCarrito = cantidadEnCarrito(producto.id);
+    if (enCarrito + cantidad > producto.stock) {
+      const quedan = Math.max(producto.stock - enCarrito, 0);
+      setAviso({
+        tipo: 'error',
+        texto:
+          quedan === 0
+            ? `Ya tienes en tu carrito todo el stock disponible (${producto.stock} unidades).`
+            : `Ya tienes ${enCarrito} en tu carrito. Solo puedes agregar ${quedan} unidad(es) más.`,
+      });
+      return;
+    }
+
+    setAgregando(true);
+    const resultado = await agregar(producto.id, cantidad);
+    setAgregando(false);
+
+    setAviso(
+      resultado.ok
+        ? { tipo: 'ok', texto: `Agregado al carrito: ${cantidad} unidad(es) de ${producto.nombre}.`, verCarrito: true }
+        : { tipo: 'error', texto: resultado.mensaje },
+    );
   };
 
   return (
@@ -56,12 +95,30 @@ function DetalleProducto({ producto }) {
             </p>
           </div>
 
-          <button type="button" className="boton boton-primario" onClick={agregarAlCarrito}>
+          <button
+            type="button"
+            className="boton boton-primario"
+            disabled={agregando}
+            onClick={agregarAlCarrito}
+          >
             Agregar al carrito
           </button>
 
-          {mensajeCarrito && (
-            <p className="mensaje-ok" role="status">{mensajeCarrito}</p>
+          {aviso && (
+            <p
+              className={aviso.tipo === 'ok' ? 'mensaje-ok' : 'mensaje-aviso'}
+              role={aviso.tipo === 'ok' ? 'status' : 'alert'}
+            >
+              {aviso.texto}
+            </p>
+          )}
+          {aviso?.verCarrito && (
+            <p><Link to="/carrito">Ver mi carrito</Link></p>
+          )}
+          {aviso?.pedirLogin && (
+            <p>
+              <Link to="/login" state={{ desde: `/producto/${producto.id}` }}>Ir a iniciar sesión</Link>
+            </p>
           )}
 
           <div className="ficha">

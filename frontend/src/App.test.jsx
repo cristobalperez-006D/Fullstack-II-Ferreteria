@@ -32,6 +32,13 @@ describe('Rutas de la aplicación', () => {
     expect(screen.getByRole('group', { name: 'Iniciar sesión' })).toBeInTheDocument();
   });
 
+  it('"/carrito" sin sesión pide iniciar sesión', () => {
+    renderizarEn('/carrito');
+
+    expect(screen.getByText('Debes iniciar sesión para ver y modificar tu carrito.')).toBeInTheDocument();
+    expect(document.title).toBe('Carrito - Ferretería El Yunque');
+  });
+
   it('"/registro" muestra el formulario de registro', () => {
     renderizarEn('/registro');
 

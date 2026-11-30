@@ -427,3 +427,174 @@ main {
 }
 
 .error-404 .boton { margin: 6px; }
+
+/* ===========================================
+   Carrito de compras (se agrega al final: no modifica estilos anteriores)
+   =========================================== */
+
+/* Contador de productos junto al enlace "Carrito" del menú */
+.contador-carrito {
+  display: inline-block;
+  min-width: 20px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background-color: var(--color-acento);
+  color: var(--color-carbon);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+#menu-principal a.activo .contador-carrito {
+  background-color: var(--color-carbon);
+  color: white;
+}
+
+/* Saludo y botón "Cerrar sesión" (sesión iniciada) */
+.menu-usuario {
+  color: #C9CCCE;
+  font-size: 0.9rem;
+  padding: 8px 4px;
+  display: inline-block;
+}
+
+#menu-principal button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: white;
+  font-family: var(--fuente-texto);
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 8px 16px;
+  border-radius: var(--radio);
+}
+
+#menu-principal button:hover { background-color: var(--color-carbon-suave); }
+
+.boton:disabled,
+.selector-cantidad button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Aviso de error o advertencia (equivalente en rojo de .mensaje-ok) */
+.mensaje-aviso {
+  background-color: #FDF3F2;
+  border: 1px solid #E3A9A5;
+  color: #8C1D18;
+  border-radius: var(--radio);
+  padding: 10px 14px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  margin: 12px 0;
+}
+
+/* Cantidad en el carrito (texto en vez de input) */
+.selector-cantidad output {
+  display: block;
+  width: 50px;
+  height: 38px;
+  line-height: 38px;
+  text-align: center;
+  font-weight: 700;
+  background-color: white;
+}
+
+.carrito {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 24px;
+  align-items: start;
+}
+
+.carrito-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.item-carrito {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 16px;
+  background-color: white;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 14px;
+}
+
+.item-carrito img {
+  width: 110px;
+  height: 110px;
+  object-fit: contain;
+  border-radius: var(--radio);
+}
+
+.item-carrito-sin-stock { border-color: #E3A9A5; }
+
+.item-carrito-datos h3 { font-size: 1.05rem; margin-bottom: 6px; }
+.item-carrito-datos p { margin: 4px 0; }
+
+.item-carrito-acciones {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.item-carrito-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.resumen-carrito {
+  background-color: white;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 18px;
+  position: sticky;
+  top: 16px;
+}
+
+.resumen-carrito h3 { font-size: 1.1rem; }
+
+.resumen-lineas {
+  list-style: none;
+  margin: 10px 0;
+  padding: 0;
+}
+
+.resumen-lineas li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--color-borde);
+  font-size: 0.92rem;
+}
+
+.resumen-nota {
+  color: var(--color-texto-suave);
+  font-size: 0.85rem;
+}
+
+.carrito-vacio {
+  text-align: center;
+  padding: 24px 0;
+}
+
+@media (max-width: 800px) {
+  .carrito { grid-template-columns: 1fr; }
+  .resumen-carrito { position: static; }
+}
+
+@media (max-width: 480px) {
+  .item-carrito { grid-template-columns: 1fr; }
+  .item-carrito img { width: 100%; height: 160px; }
+}

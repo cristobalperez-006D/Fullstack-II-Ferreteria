@@ -1,24 +1,35 @@
+import { useState } from 'react';
+
 import Campo from './Campo';
 import { useFormulario } from '../hooks/useFormulario';
 import { validarLogin } from '../utils/validaciones';
-import { iniciarSesion } from '../utils/usuarios';
+import { useAuth } from '../hooks/useAuth';
 
 const VACIO = { correo: '', clave: '' };
 
-function FormularioLogin() {
+// onExito (opcional): función que se llama tras un login correcto (p. ej. volver a /carrito).
+function FormularioLogin({ onExito }) {
+  const { iniciarSesion } = useAuth();
+  const [enviando, setEnviando] = useState(false);
   const { datos, errores, mensaje, manejarCambio, fallar, exito } = useFormulario(VACIO);
 
-  const manejarEnvio = (evento) => {
+  const manejarEnvio = async (evento) => {
     evento.preventDefault(); // evita que el navegador recargue la página
 
     const erroresFormato = validarLogin(datos);
     if (Object.keys(erroresFormato).length > 0) return fallar(erroresFormato);
 
-    // Formato correcto -> la cuenta debe existir y la clave coincidir.
-    const resultado = iniciarSesion(datos.correo, datos.clave);
-    if (!resultado.ok) return fallar({ [resultado.campo]: resultado.mensaje });
-
-    exito(`Sesión iniciada correctamente. ¡Bienvenido/a, ${resultado.usuario.nombre}!`);
+    // Formato correcto -> el backend (POST /api/auth/login) valida la cuenta y entrega el JWT.
+    setEnviando(true);
+    try {
+      const usuario = await iniciarSesion(datos.correo, datos.clave);
+      exito(`Sesión iniciada correctamente. ¡Bienvenido/a, ${usuario.nombre}!`);
+      if (onExito) onExito(usuario);
+    } catch (error) {
+      fallar({ clave: error.message });
+    } finally {
+      setEnviando(false);
+    }
   };
 
   return (
@@ -32,7 +43,7 @@ function FormularioLogin() {
         <Campo id="clave" etiqueta="Contraseña" type="password" placeholder="Tu contraseña"
           value={datos.clave} onChange={manejarCambio} error={errores.clave} />
 
-        <button type="submit" className="boton boton-primario">Ingresar</button>
+        <button type="submit" className="boton boton-primario" disabled={enviando}>Ingresar</button>
 
         {mensaje && <p className="mensaje-ok" role="status">{mensaje}</p>}
       </fieldset>

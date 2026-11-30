@@ -1,12 +1,20 @@
 import { Link, useLocation } from 'react-router-dom';
 
+import { useAuth } from '../hooks/useAuth';
+import { useCarrito } from '../hooks/useCarrito';
+
 function Header({ titulo, subtitulo, itemsMenu }) {
   const { pathname } = useLocation();
+  const { usuario, cerrarSesion } = useAuth();
+  const { cantidadTotal } = useCarrito();
 
   const estaActivo = (item) =>
     item.href === '/'
       ? pathname === '/'
       : pathname.startsWith(item.prefijo ?? item.href);
+
+  // Con sesión iniciada no tiene sentido mostrar "Iniciar sesión" ni "Registrarse".
+  const itemsVisibles = itemsMenu.filter((item) => !(item.soloInvitado && usuario));
 
   return (
     <header id="encabezado">
@@ -15,7 +23,7 @@ function Header({ titulo, subtitulo, itemsMenu }) {
 
       <nav id="menu-principal" aria-label="Menú principal">
         <ul>
-          {itemsMenu.map((item) => (
+          {itemsVisibles.map((item) => (
             <li key={item.href}>
               <Link
                 to={item.href}
@@ -23,9 +31,21 @@ function Header({ titulo, subtitulo, itemsMenu }) {
                 aria-current={estaActivo(item) ? 'page' : undefined}
               >
                 {item.label}
+                {item.contador && cantidadTotal > 0 && (
+                  <span className="contador-carrito">{cantidadTotal}</span>
+                )}
               </Link>
             </li>
           ))}
+
+          {usuario && (
+            <>
+              <li><span className="menu-usuario">Hola, {usuario.nombre}</span></li>
+              <li>
+                <button type="button" onClick={cerrarSesion}>Cerrar sesión</button>
+              </li>
+            </>
+          )}
         </ul>
       </nav>
     </header>

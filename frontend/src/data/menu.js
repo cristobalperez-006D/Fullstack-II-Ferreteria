@@ -3,6 +3,9 @@
 export const itemsMenu = [
   { href: '/', label: 'Inicio' },
   { href: '/productos', label: 'Productos', prefijo: '/producto' },
-  { href: '/login', label: 'Iniciar sesión' },
-  { href: '/registro', label: 'Registrarse' },
+  // "contador": muestra la cantidad de productos del carrito junto al enlace.
+  { href: '/carrito', label: 'Carrito', contador: true },
+  // "soloInvitado": se oculta cuando ya hay una sesión iniciada.
+  { href: '/login', label: 'Iniciar sesión', soloInvitado: true },
+  { href: '/registro', label: 'Registrarse', soloInvitado: true },
 ];

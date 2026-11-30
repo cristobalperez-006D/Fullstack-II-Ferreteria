@@ -5,6 +5,7 @@ import Productos from './views/Productos'
 import Producto from './views/Producto'
 import Login from './views/Login'
 import Registro from './views/Registro'
+import Carrito from './views/Carrito'
 import NoEncontrado from './views/NoEncontrado'
 import ScrollArriba from './components/ScrollArriba'
 
@@ -17,6 +18,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/productos" element={<Productos />} />
         <Route path="/producto/:id" element={<Producto />} />
+        <Route path="/carrito" element={<Carrito />} />
         <Route path="/login" element={<Login />} />
         <Route path="/registro" element={<Registro />} />
 
