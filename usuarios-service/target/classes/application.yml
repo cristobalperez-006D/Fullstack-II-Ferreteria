@@ -1,0 +1,23 @@
+server:
+  port: 8081
+spring:
+  flyway:
+    baseline-on-migrate: true
+    baseline-version: 0
+  application:
+    name: usuarios-service
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/yunque_usuarios?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=UTC}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+app:
+  jwt:
+    secret: ${JWT_SECRET:Y2xhdmUtc29sby1kZXNhcnJvbGxvLWZlcnJldGVyaWEteXVucXVlLTIwMjY=}
+    issuer: el-yunque
+  auth:
+    refresh-days: 7
+    cookie-secure: ${COOKIE_SECURE:false}

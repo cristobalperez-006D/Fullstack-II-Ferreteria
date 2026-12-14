@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS productos (
+ id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ categoria VARCHAR(80) NOT NULL,
+ nombre VARCHAR(180) NOT NULL,
+ descripcion VARCHAR(500) NOT NULL,
+ detalle TEXT NOT NULL,
+ imagen VARCHAR(500) NOT NULL,
+ precio INT NOT NULL,
+ stock INT NOT NULL,
+ destacado BIT(1) NOT NULL,
+ activo BIT(1) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS producto_fichas (
+ producto_id BIGINT NOT NULL,
+ orden INT NOT NULL,
+ nombre VARCHAR(80) NOT NULL,
+ valor VARCHAR(250) NOT NULL,
+ PRIMARY KEY(producto_id,orden),
+ CONSTRAINT fk_ficha_producto FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
