@@ -1,7 +1,8 @@
 import Campo from './Campo';
 import { useFormulario } from '../hooks/useFormulario';
 import { validarRegistro } from '../utils/validaciones';
-import { registrarUsuario } from '../utils/usuarios';
+import api from '../services/api';
+import { mensajeDeError } from '../utils/errores';
 
 const VACIO = {
   nombre: '', apellido: '', rut: '', correo: '',
@@ -11,15 +12,21 @@ const VACIO = {
 function FormularioRegistro() {
   const { datos, errores, mensaje, manejarCambio, fallar, exito } = useFormulario(VACIO);
 
-  const manejarEnvio = (evento) => {
+  const manejarEnvio = async (evento) => {
     evento.preventDefault();
 
     const erroresFormato = validarRegistro(datos);
     if (Object.keys(erroresFormato).length > 0) return fallar(erroresFormato);
 
-    // Formato correcto -> se guarda (si el correo o RUT ya existen, avisa).
-    const resultado = registrarUsuario(datos);
-    if (!resultado.ok) return fallar(resultado.errores);
+    // Guarda la cuenta en MySQL a través del gateway.
+    try {
+      await api.post('/api/auth/registro', datos);
+    } catch (error) {
+      const estado = error.response?.status;
+      if (estado === 409) return fallar({ correo: 'Ya existe una cuenta con este correo o RUT.' });
+      const detalle = error.response?.data?.detail || error.response?.data?.message;
+      return fallar({ correo: detalle || mensajeDeError(error) });
+    }
 
     exito('¡Registro exitoso! Ya puedes iniciar sesión.');
   };

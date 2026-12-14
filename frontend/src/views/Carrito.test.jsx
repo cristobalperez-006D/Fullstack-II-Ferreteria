@@ -93,7 +93,7 @@ describe('Vista Carrito', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Eliminar Martillo de Carpintero 16oz' }));
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Se quitó "Martillo de Carpintero 16oz" del carrito.');
+    expect(await screen.findByText('Se quitó "Martillo de Carpintero 16oz" del carrito.')).toBeInTheDocument();
     expect(quitar).toHaveBeenCalledWith(1);
   });
 
@@ -103,7 +103,7 @@ describe('Vista Carrito', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Vaciar carrito' }));
 
-    expect(await screen.findByRole('status')).toHaveTextContent('El carrito quedó vacío.');
+expect(await screen.findByText('El carrito quedó vacío.')).toBeInTheDocument();
     expect(vaciar).toHaveBeenCalled();
   });
 

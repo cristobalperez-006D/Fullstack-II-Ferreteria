@@ -8,6 +8,8 @@ import ItemCarrito from '../components/ItemCarrito';
 import { useAuth } from '../hooks/useAuth';
 import { useCarrito } from '../hooks/useCarrito';
 import { formatearPrecio } from '../utils/formato';
+import api from '../services/api';
+import { mensajeDeError } from '../utils/errores';
 
 // Página /carrito. Muestra lo que el backend tiene guardado para el usuario
 // de la sesión actual. Todas las acciones pasan por CarritoContext.
@@ -37,6 +39,22 @@ function Carrito() {
 
   const manejarQuitar = async (item) =>
     mostrarResultado(await quitar(item.productoId), `Se quitó "${item.nombre}" del carrito.`);
+
+  const [orden, setOrden] = useState(null);
+  const [enviando, setEnviando] = useState(false);
+
+  const finalizar = async () => {
+    setEnviando(true);
+    try {
+      const { data } = await api.post('/api/ventas');
+      setOrden(data);
+      setAviso({ tipo: 'ok', texto: `Compra confirmada. Orden N° ${data.id}.` });
+    } catch (e) {
+      setAviso({ tipo: 'error', texto: mensajeDeError(e) });
+    }
+    await recargar();
+    setEnviando(false);
+  };
 
   const manejarVaciar = async () => {
     if (!window.confirm('¿Seguro que quieres vaciar todo el carrito?')) return;
@@ -119,9 +137,14 @@ function Carrito() {
             <p className="precio" data-testid="total-carrito">{formatearPrecio(total)}</p>
           </div>
 
-          <p className="resumen-nota">
-            El pago todavía no está habilitado: por ahora puedes armar y guardar tu carrito.
-          </p>
+          <button
+            type="button"
+            className="boton boton-primario"
+            disabled={ocupado || enviando || hayNoDisponibles}
+            onClick={finalizar}
+          >
+            {enviando ? 'Procesando…' : 'Finalizar compra'}
+          </button>
 
           <button
             type="button"
@@ -146,6 +169,18 @@ function Carrito() {
           >
             {aviso.texto}
           </p>
+        )}
+        {orden && (
+          <div className="tarjeta-formulario">
+            <h3>Comprobante N° {orden.id}</h3>
+            <ul>
+              {orden.detalle.map((d) => (
+                <li key={d.productoId}>{d.nombre} x{d.cantidad}: {formatearPrecio(d.precio * d.cantidad)}</li>
+              ))}
+            </ul>
+            <p>Total: <strong>{formatearPrecio(orden.total)}</strong></p>
+            <Link to="/perfil">Ver mis compras</Link>
+          </div>
         )}
         {contenido()}
       </Seccion>

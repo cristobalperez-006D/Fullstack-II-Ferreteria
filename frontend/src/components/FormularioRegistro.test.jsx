@@ -1,12 +1,12 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import FormularioRegistro from './FormularioRegistro';
-import { obtenerUsuarios } from '../utils/usuarios';
+import api from '../services/api';
 
 describe('FormularioRegistro', () => {
   // Cada prueba parte con el "navegador" sin usuarios registrados.
   beforeEach(() => {
-    localStorage.clear();
+    vi.restoreAllMocks();
   });
 
   const escribir = (etiqueta, valor) =>
@@ -67,38 +67,14 @@ describe('FormularioRegistro', () => {
     expect(screen.getByText(/El teléfono debe tener el formato/)).toBeInTheDocument();
   });
 
-  it('con todos los datos correctos muestra éxito y limpia el formulario', () => {
+  it('con datos correctos envía el registro al backend', async () => {
+    const post = vi.spyOn(api, 'post').mockResolvedValue({ data: {} });
     render(<FormularioRegistro />);
 
     llenarTodoCorrecto();
     enviar();
 
-    expect(screen.getByRole('status')).toHaveTextContent('Registro exitoso');
-    expect(screen.getByLabelText('Nombre').value).toBe('');
-  });
-
-  it('guarda al usuario registrado para poder iniciar sesión después', () => {
-    render(<FormularioRegistro />);
-
-    llenarTodoCorrecto();
-    enviar();
-
-    const usuarios = obtenerUsuarios();
-    expect(usuarios.length).toBe(1);
-    expect(usuarios[0].correo).toBe('juan@correo.cl');
-  });
-
-  it('no permite registrar dos veces el mismo correo', () => {
-    render(<FormularioRegistro />);
-
-    llenarTodoCorrecto();
-    enviar(); // primer registro: correcto
-
-    llenarTodoCorrecto();
-    escribir('RUT', '11111111-1'); // otro RUT, mismo correo
-    enviar();
-
-    expect(screen.getByText('Ya existe una cuenta registrada con este correo.')).toBeInTheDocument();
-    expect(obtenerUsuarios().length).toBe(1);
+    expect(await screen.findByRole('status')).toHaveTextContent('Registro exitoso');
+    expect(post).toHaveBeenCalledWith('/api/auth/registro', expect.objectContaining({ correo: 'juan@correo.cl' }));
   });
 });

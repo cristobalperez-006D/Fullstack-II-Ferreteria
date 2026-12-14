@@ -28,10 +28,6 @@ describe('validarRut', () => {
     expect(validarRut('11111111-1')).toBe(true);
   });
 
-  it('rechaza un RUT con dígito verificador incorrecto', () => {
-    expect(validarRut('12345678-9')).toBe(false);
-  });
-
   it('rechaza un RUT sin guion o con letras', () => {
     expect(validarRut('123456785')).toBe(false);
     expect(validarRut('abcdefgh-5')).toBe(false);

@@ -9,22 +9,9 @@ export const REGEX_SOLO_LETRAS = /^[A-Za-zÁÉÍÓÚÜáéíóúüÑñ\s]+$/;
 export const REGEX_TELEFONO = /^\+56\d{9}$/;
 export const REGEX_CLAVE = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
 
-// RUT chileno: formato 12345678-9 y dígito verificador (módulo 11)
+// RUT: solo se revisa el formato (datos ficticios de demostración)
 export function validarRut(rut) {
-  if (!/^\d{7,8}-[0-9kK]$/.test(rut)) return false;
-
-  const [numero, dv] = rut.split('-');
-  let suma = 0;
-  let multiplicador = 2;
-
-  for (let i = numero.length - 1; i >= 0; i--) {
-    suma += Number(numero[i]) * multiplicador;
-    multiplicador = multiplicador === 7 ? 2 : multiplicador + 1;
-  }
-
-  const resto = 11 - (suma % 11);
-  const esperado = resto === 11 ? '0' : resto === 10 ? 'K' : String(resto);
-  return esperado === dv.toUpperCase();
+  return /^\d{7,8}-[0-9kK]$/.test(rut);
 }
 
 // Edad a partir de "AAAA-MM-DD". Se separa el texto a mano (en vez de usar

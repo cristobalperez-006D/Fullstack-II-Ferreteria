@@ -38,9 +38,13 @@ function Header({ titulo, subtitulo, itemsMenu }) {
             </li>
           ))}
 
+          {usuario?.rol === 'ADMIN' && (
+            <li><Link to="/admin">Panel Admin</Link></li>
+          )}
+
           {usuario && (
             <>
-              <li><span className="menu-usuario">Hola, {usuario.nombre}</span></li>
+              <li><Link to="/perfil" className="menu-usuario">Hola, {usuario.nombre}</Link></li>
               <li>
                 <button type="button" onClick={cerrarSesion}>Cerrar sesión</button>
               </li>
