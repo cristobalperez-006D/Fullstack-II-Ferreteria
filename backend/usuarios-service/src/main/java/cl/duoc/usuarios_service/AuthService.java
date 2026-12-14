@@ -117,16 +117,7 @@ public class AuthService {
         return new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Credenciales invalidas");
     }
     static boolean rutValido(String rut) {
-        if (!rut.matches("[0-9]{7,8}-[0-9K]")) return false;
-        String[] partes = rut.split("-");
-        int suma=0,multiplicador=2;
-        for (int i=partes[0].length()-1;i>=0;i--) {
-            suma += (partes[0].charAt(i)-'0')*multiplicador;
-            multiplicador=multiplicador==7?2:multiplicador+1;
-        }
-        int resto=11-(suma%11);
-        String dv=resto==11?"0":resto==10?"K":String.valueOf(resto);
-        return dv.equals(partes[1]);
+        return rut.matches("[0-9]{7,8}-[0-9K]");
     }
     public record Sesion(ApiDtos.Acceso acceso, String refresh) {}
 }

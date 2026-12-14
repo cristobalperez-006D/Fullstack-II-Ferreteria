@@ -16,9 +16,11 @@ public class SecurityConfig {
         return http.csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
+                    .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/v3/api-docs").permitAll()
                  .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/productos/admin").hasRole("ADMIN")
                  .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/productos", "/api/productos/*", "/api/productos/imagenes/**").permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/productos/stock").authenticated()
                 .requestMatchers("/api/productos/**").hasRole("ADMIN")
                 .anyRequest().denyAll())
             .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(rolesConverter())))

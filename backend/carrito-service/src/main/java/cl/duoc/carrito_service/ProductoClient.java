@@ -14,6 +14,19 @@ public class ProductoClient {
     public ProductoClient(RestClient.Builder builder,@Value("${app.productos-url}") String url){
         this.client=builder.baseUrl(url).build();
     }
+    @Value("${app.internal-key}") private String clave;
+
+    public void descontar(java.util.List<java.util.Map<String,Object>> lineas, String token) {
+        try {
+
+            client.post().uri("/api/productos/stock").header("Authorization","Bearer "+token)
+                .header("X-Internal-Key",clave).body(lineas).retrieve().toBodilessEntity();
+        } catch(HttpClientErrorException.Conflict e){
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"Stock insuficiente");
+        } catch(RestClientException e){
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"No se pudo descontar el stock");
+        }
+    }
     public CarritoDto.Producto obtener(Long id) {
         try {
             CarritoDto.Producto p=client.get().uri("/api/productos/{id}",id).retrieve().body(CarritoDto.Producto.class);
